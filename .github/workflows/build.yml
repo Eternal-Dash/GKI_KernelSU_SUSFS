@@ -681,8 +681,27 @@ jobs:
               curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/refs/heads/dev/kernel/setup.sh" | bash -s dev_susfs
               ;;
             "SukiSU")
-              echo "添加 ${{ inputs.ksu_variant }}..."
-              curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash $BRANCH
+              set -euo pipefail
+              ref="${BRANCH#-s }"
+              if [[ "$ref" =~ ^[0-9a-fA-F]{40}$ ]]; then
+                expected="${ref,,}"
+                repo="https://github.com/SukiSU-Nova/SukiSU-Nova.git"
+                if [[ ! -d KernelSU/.git ]]; then
+                  git clone "$repo" KernelSU
+                fi
+                git -C KernelSU fetch --no-tags "$repo" "$expected"
+                setup="$RUNNER_TEMP/sukisu-setup.sh"
+                git -C KernelSU show "${expected}:kernel/setup.sh" > "$setup"
+                bash "$setup" "$expected"
+                actual=$(git -C KernelSU rev-parse HEAD)
+                if [[ "$actual" != "$expected" ]]; then
+                  echo "::error::SukiSU checkout mismatch: expected $expected, got $actual"
+                  exit 1
+                fi
+                echo "SukiSU HEAD=$actual"
+              else
+                curl -fsSL "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s -- "$ref"
+              fi
               ;;
             "BakaSU")
               echo "添加 BakaSU..."
