@@ -900,7 +900,7 @@ jobs:
             echo "::warning::未找到 $F，跳过"
             exit 0
           fi
-          if ! grep -q "_av_fn" "$F"; then
+          if ! grep -qE "extern[^;]*_av_fn[^;]*;" "$F"; then
             echo "未出现 _av_fn 引用（上游可能已改为函数指针），跳过"
             exit 0
           fi
@@ -948,7 +948,7 @@ jobs:
 
           echo "--- 处理后 ---"
           grep -n "context_struct_compute_av(" "$F" || true
-          if grep -q "_av_fn" "$F"; then
+          if grep -qE "extern[^;]*_av_fn[^;]*;" "$F"; then
             echo "::error::仍存在外部 _fn 引用，链接期会失败"
             exit 1
           fi
