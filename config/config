@@ -58,4 +58,4 @@ gki-android16-6.12=
 #   1) 仍属于 builtin 分支
 #   2) kernel/include/uapi/supercall.h 仍存在（否则 UAPI 修补会跳过、可能与管理器错配）
 #   3) kernel/feature/selinux_hide.c 的写法仍与修补正则匹配（看构建日志是否输出“已消除外部符号引用”）
-sukisu=1ba8414eab9797e61696560699b1f63850d3861a
+sukisu=c60f21b9e00e35e898f8d21e0612465b76b9beec
